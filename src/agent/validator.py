@@ -79,16 +79,9 @@ FORBIDDEN_FUNCTIONS = {
 
 def _function_name(node):
     """Extract a normalized SQL function name."""
-    name = getattr(node, "name", None)
-
-    if callable(name):
-        try:
-            name = name()
-        except Exception:
-            name = None
-
-    if name:
-        return str(name).lower()
+    if isinstance(node, exp.Anonymous):
+        name = getattr(node, "name", None)
+        return str(name).lower() if name else ""
 
     sql_name = getattr(node, "sql_name", None)
     if callable(sql_name):
@@ -97,7 +90,8 @@ def _function_name(node):
         except Exception:
             pass
 
-    return ""
+    name = getattr(node, "name", None)
+    return str(name).lower() if name else ""
 
 
 def check_read_only(sql: str):
